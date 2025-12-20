@@ -1,9 +1,9 @@
-package org.example;
+package org.example.ui;
 
 import javax.swing.*;
 import java.awt.*;
 
-class RoundedButton extends JButton {
+public class RoundedButton extends JButton {
     private int radius;
 
     public RoundedButton(String text, int radius) {
