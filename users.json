@@ -30,8 +30,12 @@
     "phone": "",
     "addresses": [
       {
-        "label": "1",
-        "fullAddress": "JL. Raya Tegalgondo"
+        "label": "Home",
+        "fullAddress": "Jl. Raya tegalgondo malang"
+      },
+      {
+        "label": "Home2",
+        "fullAddress": "Jl. Kediri"
       }
     ]
   },

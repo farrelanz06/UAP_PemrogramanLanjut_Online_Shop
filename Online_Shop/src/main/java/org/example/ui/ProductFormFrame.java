@@ -6,6 +6,7 @@ import org.example.persistence.ProductJson;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 
 public class ProductFormFrame extends JFrame {
 
@@ -62,10 +63,15 @@ public class ProductFormFrame extends JFrame {
                 int stock = Integer.parseInt(txtStock.getText());
 
                 String imagePath = txtImage.getText();
-                if (getClass().getResource(imagePath) == null) {
+
+                boolean existsInResource = getClass().getResource(imagePath) != null;
+
+                boolean existsInFile = new File(imagePath).exists();
+
+                if (!existsInResource && !existsInFile) {
                     JOptionPane.showMessageDialog(
                             this,
-                            "Image not found in resources.\nUse /images/filename.png",
+                            "Image not found.\nUse either a resource path (/images/filename.png) or a full local path",
                             "Image Error",
                             JOptionPane.ERROR_MESSAGE
                     );

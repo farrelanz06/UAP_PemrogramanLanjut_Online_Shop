@@ -48,10 +48,6 @@ public class SellerDashboardFrame extends JFrame {
         rightTop.add(btnAddProduct);
         rightTop.add(btnChangeStore);
 
-        btnSalesHistory.addActionListener(e ->
-                new SellerOrderHistoryFrame(seller)
-        );
-
         btnBuyHistory.addActionListener(e ->
                 new BuyerOrderHistoryFrame(seller)
         );

@@ -10,6 +10,11 @@ public class RoundedButton extends JButton {
         super(text);
         this.radius = radius;
         setContentAreaFilled(false); // biar bisa custom painting
+        setBorderPainted(false);
+        setFocusPainted(false);
+
+        setVerticalAlignment(SwingConstants.CENTER);
+        setHorizontalAlignment(SwingConstants.CENTER);
     }
 
     @Override
@@ -32,6 +37,14 @@ public class RoundedButton extends JButton {
         g2.setColor(getForeground());
         g2.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, radius, radius);
         g2.dispose();
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        Dimension size = super.getPreferredSize();
+        size.height = Math.max(size.height, 40);
+        size.width = Math.max(size.width, 80);
+        return size;
     }
 }
 

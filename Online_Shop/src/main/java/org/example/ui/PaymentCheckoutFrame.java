@@ -139,37 +139,52 @@ public class PaymentCheckoutFrame extends JFrame {
                 user.getAddresses().toArray(),
                 user.getAddresses().get(0)
         );
-        if (selected == null) return;
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Pembayaran dibatalkan");
+            return;
+        }
         String addressText = selected.getFullAddress();
+
+        // Hitung subtotal dan delivery fee
+        int subtotal = items.stream().mapToInt(CartItem::getSubtotal).sum();
+        int deliveryFee = DeliveryFeeUtil.calculate(addressText);
+        int totalBayar = subtotal + deliveryFee;
+
+        // Tampilkan total ke user
+        lblTotal.setText("Total: " + format(subtotal) +
+                " + Ongkir: " + format(deliveryFee) +
+                " = " + format(totalBayar));
 
         // Input nominal bayar
         JTextField txtBayar = new JTextField();
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
-        panel.add(new JLabel("Masukakan nominal pembayaran (Rp):"));
+        panel.add(new JLabel("Masukkan nominal pembayaran (Rp):"));
         panel.add(txtBayar);
 
         int result = JOptionPane.showConfirmDialog(
                 this, panel, "Pembayaran", JOptionPane.OK_CANCEL_OPTION
         );
-        if (result != JOptionPane.OK_OPTION) return;
+        if (result != JOptionPane.OK_OPTION){
+            JOptionPane.showMessageDialog(this, "Pembayaran dibatalkan");
+            return;
+        }
 
         int bayar;
         try {
             bayar = Integer.parseInt(txtBayar.getText().trim());
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Invalid number");
+            JOptionPane.showMessageDialog(this, "Nominal tidak valid");
             return;
         }
 
-        int total = items.stream().mapToInt(CartItem::getSubtotal).sum();
-        if (bayar < total) {
+        if (bayar < totalBayar) {
             JOptionPane.showMessageDialog(this, "Uang Tidak Cukup!");
             return;
         }
 
         // Simpan order & reduce stock
         for (CartItem c : items) {
-            int deliveryFee = DeliveryFeeUtil.calculate(addressText);
+            int fee = DeliveryFeeUtil.calculate(addressText); // bisa sama untuk semua item
             OrderJson.add(new Order(
                     user.getNim(),
                     c.getProductName(),
@@ -177,7 +192,7 @@ public class PaymentCheckoutFrame extends JFrame {
                     c.getPrice(),
                     c.getQuantity(),
                     addressText,
-                    deliveryFee
+                    fee
             ));
             ProductJson.reduceStock(c.getProductName(), c.getStore(), c.getQuantity());
         }
@@ -185,9 +200,10 @@ public class PaymentCheckoutFrame extends JFrame {
         CartJson.clearUserCart(user.getNim());
 
         JOptionPane.showMessageDialog(this,
-                "Pembayaran Berhasil!\nKembalian: Rp " + (bayar - total));
+                "Pembayaran Berhasil!\nKembalian: " + format(bayar - totalBayar));
         dispose();
     }
+
 
     private String format(int value) {
         return NumberFormat.getCurrencyInstance(new Locale("id", "ID")).format(value);

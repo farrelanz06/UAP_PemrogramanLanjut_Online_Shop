@@ -136,6 +136,10 @@ public class RegisterFrame extends JFrame {
                 showError("Passwords do not match");
                 return;
             }
+            if (!nim.matches("\\d+")) {
+                showError("NIM can only be numbers");
+                return;
+            }
 
             if (role.equals("SELLER")) {
                 if (store.isEmpty()) {
@@ -144,6 +148,11 @@ public class RegisterFrame extends JFrame {
                 }
                 if (phone.isEmpty()) {
                     showError("Phone number is required for seller");
+                    return;
+                }
+
+                if (!phone.matches("\\d+")) {
+                    showError("Phone numbers can only be numbers");
                     return;
                 }
             }

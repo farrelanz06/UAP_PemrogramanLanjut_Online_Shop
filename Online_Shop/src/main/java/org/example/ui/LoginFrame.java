@@ -115,6 +115,15 @@ public class LoginFrame extends JFrame {
             String nim = txtNim.getText().trim();
             String pass = new String(txtPass.getPassword());
 
+            if (nim.length() > 20) {
+                showError("NIM terlalu panjang");
+                return;
+            }
+            if (pass.length() > 30) {
+                showError("Password terlalu panjang");
+                return;
+            }
+
             List<User> users = UserJson.load();
             for (User u : users) {
                 if (u.getNim().equals(nim) && u.getPassword().equals(pass)) {
@@ -141,4 +150,9 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
         setVisible(true);
     }
+
+    private void showError(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
 }

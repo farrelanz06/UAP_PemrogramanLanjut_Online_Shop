@@ -51,7 +51,7 @@
     "name": "Ipad Pro",
     "description": "",
     "price": 15000000,
-    "stock": 15,
+    "stock": 14,
     "store": "Relsnx Store",
     "image": "/images/Ipad Pro.png"
   },
@@ -59,7 +59,7 @@
     "name": "Honda Astrea",
     "description": "",
     "price": 5500000,
-    "stock": 1,
+    "stock": 2,
     "store": "StartRow",
     "image": "/images/Astrea.png"
   },
