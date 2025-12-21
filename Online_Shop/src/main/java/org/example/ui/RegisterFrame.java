@@ -156,7 +156,7 @@ public class RegisterFrame extends JFrame {
             }
 
 
-            UserJson.add(new User(nim, pass, name, role, phone, store));
+            UserJson.add(new User(nim, pass, name, role, store, phone));
 
             JOptionPane.showMessageDialog(
                     this,

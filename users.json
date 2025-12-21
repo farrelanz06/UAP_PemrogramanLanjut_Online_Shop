@@ -4,15 +4,47 @@
     "password": "30042006",
     "nama": "Shetma Ikmal Zakka",
     "role": "SELLER",
-    "phone": "086749425918",
-    "storeName": "StartRow"
+    "storeName": "StartRow",
+    "phone": "086749425918"
   },
   {
     "nim": "202410370110178",
     "password": "LittleXiu",
     "nama": "Siti Asiyah",
     "role": "BUYER",
+    "storeName": "",
+    "phone": ""
+  },
+  {
+    "nim": "202410370110165",
+    "password": "19022006",
+    "nama": "Farrel Anizar Razzani",
+    "role": "BUYER",
+    "storeName": "",
     "phone": "",
-    "storeName": ""
+    "addresses": [
+      {
+        "label": "1",
+        "fullAddress": "JL. Raya Tegalgondo"
+      }
+    ]
+  },
+  {
+    "nim": "202410370110175",
+    "password": "19022007",
+    "nama": "Relsnx",
+    "role": "SELLER",
+    "storeName": "Relsnx Store",
+    "phone": "082151036897",
+    "addresses": []
+  },
+  {
+    "nim": "1",
+    "password": "123",
+    "nama": "tes",
+    "role": "SELLER",
+    "storeName": "uhuy",
+    "phone": "082151036897",
+    "addresses": []
   }
 ]

@@ -25,9 +25,15 @@ public class AddressManagerFrame extends JFrame {
         JList<Address> list = new JList<>(model);
         JScrollPane scroll = new JScrollPane(list);
 
-        JButton btnAdd = new JButton("Add");
-        JButton btnEdit = new JButton("Edit");
-        JButton btnDelete = new JButton("Delete");
+        JButton btnAdd = new RoundedButton("Add", 20);
+        btnAdd.setBackground(Color.decode("#4CAF50"));
+        btnAdd.setForeground(Color.WHITE);
+        JButton btnEdit = new RoundedButton("Edit", 20);
+        btnEdit.setBackground(Color.decode("#2196F3"));
+        btnEdit.setForeground(Color.WHITE);
+        JButton btnDelete = new RoundedButton("Delete", 20);
+        btnDelete.setBackground(Color.decode("#fc0400"));
+        btnDelete.setForeground(Color.WHITE);
 
         btnAdd.addActionListener(e -> addAddress());
         btnEdit.addActionListener(e -> editAddress(list.getSelectedValue()));

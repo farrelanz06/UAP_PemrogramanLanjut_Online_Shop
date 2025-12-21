@@ -38,8 +38,10 @@ public class CartFrame extends JFrame {
         lblTotal = new JLabel();
         lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 16));
 
-        JButton btnCheckout = new JButton("Checkout");
-        btnCheckout.addActionListener(e -> checkout());
+        JButton btnCheckout = new RoundedButton("Checkout", 10);
+        btnCheckout.setBackground(Color.decode("#2ECC71"));
+        btnCheckout.setForeground(Color.WHITE);
+        btnCheckout.addActionListener(e -> new PaymentCheckoutFrame(user));
 
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
@@ -78,17 +80,43 @@ public class CartFrame extends JFrame {
         JPanel row = new JPanel(new BorderLayout());
         row.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
+        // ===== IMAGE =====
+        JLabel lblImage = new JLabel();
+        lblImage.setPreferredSize(new Dimension(60, 60));
+
+        try {
+            ImageIcon icon = new ImageIcon(
+                    getClass().getResource(c.getImage())
+            );
+            Image img = icon.getImage()
+                    .getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+            lblImage.setIcon(new ImageIcon(img));
+        } catch (Exception e) {
+            lblImage.setText("No Image");
+        }
+
+        // ===== INFO =====
         JLabel lblInfo = new JLabel(
-                c.getProductName() +
-                        " (" + c.getStore() + ") - " +
-                        format(c.getPrice())
+                "<html><b>" + c.getProductName() + "</b><br>" +
+                        c.getStore() + "<br>" +
+                        format(c.getPrice()) + "</html>"
         );
 
-        // Quantity controls
-        JButton btnMinus = new JButton("-");
-        JButton btnPlus = new JButton("+");
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        left.add(lblImage);
+        left.add(lblInfo);
+
+        // ===== CONTROLS =====
+        JButton btnMinus = new RoundedButton("-", 10);
+        btnMinus.setBackground(Color.decode("#BDBDBD"));
+        btnMinus.setForeground(Color.BLACK);
+        JButton btnPlus = new RoundedButton("+", 10);
+        btnPlus.setBackground(Color.decode("#BDBDBD"));
+        btnPlus.setForeground(Color.BLACK);
         JLabel lblQty = new JLabel(String.valueOf(c.getQuantity()));
-        JButton btnRemove = new JButton("Remove");
+        JButton btnRemove = new RoundedButton("Remove",10);
+        btnRemove.setBackground(Color.decode("#E53935"));
+        btnRemove.setForeground(Color.WHITE);
 
         btnMinus.addActionListener(e -> {
             if (c.getQuantity() > 1) {
@@ -121,7 +149,7 @@ public class CartFrame extends JFrame {
         right.add(btnPlus);
         right.add(btnRemove);
 
-        row.add(lblInfo, BorderLayout.WEST);
+        row.add(left, BorderLayout.WEST);
         row.add(right, BorderLayout.EAST);
 
         return row;

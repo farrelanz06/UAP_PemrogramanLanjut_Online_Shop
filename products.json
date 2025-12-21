@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Asus Vivobook",
+    "description": "",
+    "price": 9500000,
+    "stock": 9,
+    "store": "Relsnx Store",
+    "image": "/images/Asus Vivobook.png"
+  },
+  {
+    "name": "Kefine Klean",
+    "description": "",
+    "price": 600000,
+    "stock": 1,
+    "store": "StartRow",
+    "image": "/images/Kefine klean.png"
+  },
+  {
+    "name": "Keyboard Mechanical",
+    "description": "",
+    "price": 500000,
+    "stock": 48,
+    "store": "Relsnx Store",
+    "image": "/images/Keyboard Mechanical.png"
+  },
+  {
+    "name": "Logitech Superlight Pro",
+    "description": "",
+    "price": 2500000,
+    "stock": 30,
+    "store": "Relsnx Store",
+    "image": "/images/Logitech Mouse.png"
+  },
+  {
+    "name": "Tangzu Xuan NV",
+    "description": "",
+    "price": 1400000,
+    "stock": 2,
+    "store": "Relsnx Store",
+    "image": "/images/Tangzu Xuan Nv.png"
+  },
+  {
+    "name": "RAM 16 GB",
+    "description": "",
+    "price": 1000000,
+    "stock": 2,
+    "store": "Relsnx Store",
+    "image": "/images/RAM 16 Gb.png"
+  },
+  {
+    "name": "Ipad Pro",
+    "description": "",
+    "price": 15000000,
+    "stock": 15,
+    "store": "Relsnx Store",
+    "image": "/images/Ipad Pro.png"
+  },
+  {
+    "name": "Honda Astrea",
+    "description": "",
+    "price": 5500000,
+    "stock": 1,
+    "store": "StartRow",
+    "image": "/images/Astrea.png"
+  },
+  {
+    "name": "Iphone 17 Pro Max",
+    "description": "",
+    "price": 24000000,
+    "stock": 48,
+    "store": "Relsnx Store",
+    "image": "/images/Iphone 17.png"
+  }
+]

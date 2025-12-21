@@ -60,7 +60,9 @@ public class BuyerOrderHistoryFrame extends JFrame {
                         + "</html>"
         );
 
-        JButton btnCancel = new JButton("Cancel");
+        JButton btnCancel = new RoundedButton("Cancel", 10);
+        btnCancel.setBackground(Color.decode("#8c0101"));
+        btnCancel.setForeground(Color.WHITE);
 
         btnCancel.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(

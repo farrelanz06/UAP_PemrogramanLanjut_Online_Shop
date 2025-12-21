@@ -8,6 +8,7 @@ import org.example.persistence.ProductJson;
 
 import javax.swing.*;
 import java.awt.*;
+import java.net.URL;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
@@ -61,9 +62,15 @@ public class HomeFrame extends JFrame {
         );
         lblUser.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 
-        JButton btnProfile = new JButton("Profile");
-        JButton btnLogout = new JButton("Logout");
-        JButton btnCart = new JButton("Cart");
+        JButton btnProfile = new RoundedButton("Profile", 10);
+        btnProfile.setBackground(Color.decode("#555555"));
+        btnProfile.setForeground(Color.WHITE);
+        JButton btnLogout = new RoundedButton("Logout", 10);
+        btnLogout.setBackground(Color.decode("#ff0a0a"));
+        btnLogout.setForeground(Color.WHITE);
+        JButton btnCart = new RoundedButton("Cart", 10);
+        btnCart.setBackground(Color.decode("#F4C430"));
+        btnCart.setForeground(Color.WHITE);
 
         btnProfile.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -145,9 +152,22 @@ public class HomeFrame extends JFrame {
         card.setBackground(Color.WHITE);
         card.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
-        ImageIcon icon = new ImageIcon(getClass().getResource(p.getImage()));
-        Image img = icon.getImage().getScaledInstance(150, 120, Image.SCALE_SMOOTH);
-        JLabel lblImage = new JLabel(new ImageIcon(img));
+        JLabel lblImage = new JLabel();
+
+        try {
+            URL url = getClass().getResource(p.getImage());
+            if (url != null) {
+                ImageIcon icon = new ImageIcon(url);
+                Image img = icon.getImage()
+                        .getScaledInstance(150, 120, Image.SCALE_SMOOTH);
+                lblImage.setIcon(new ImageIcon(img));
+            } else {
+                lblImage.setText("No Image");
+            }
+        } catch (Exception e) {
+            lblImage.setText("No Image");
+        }
+
 
         JLabel lblName = new JLabel(p.getName());
         lblName.setFont(new Font("Segoe UI", Font.BOLD, 15));
@@ -163,6 +183,12 @@ public class HomeFrame extends JFrame {
         btnBuy.setBackground(Color.decode("#8c0101"));
         btnBuy.setForeground(Color.WHITE);
         btnBuy.setMaximumSize(new Dimension(160, 32));
+
+        lblImage.setAlignmentX(Component.CENTER_ALIGNMENT);
+        lblName.setAlignmentX(Component.CENTER_ALIGNMENT);
+        lblStore.setAlignmentX(Component.CENTER_ALIGNMENT);
+        lblPrice.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnBuy.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         btnBuy.addActionListener(e -> {
 
@@ -199,6 +225,7 @@ public class HomeFrame extends JFrame {
         card.add(lblPrice);
         card.add(Box.createVerticalStrut(10));
         card.add(btnBuy);
+        card.add(Box.createVerticalGlue());
 
         return card;
     }

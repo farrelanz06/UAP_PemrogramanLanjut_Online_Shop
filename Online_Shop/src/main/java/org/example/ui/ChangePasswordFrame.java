@@ -13,12 +13,17 @@ public class ChangePasswordFrame extends JFrame {
         setTitle("Change Password");
         setSize(350, 220);
         setLocationRelativeTo(null);
-        setLayout(new GridLayout(0, 1, 6, 6));
+        setLayout(new BorderLayout());
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 6, 6));
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 30, 15, 30));
 
         JPasswordField oldPass = new JPasswordField();
         JPasswordField newPass = new JPasswordField();
 
-        JButton btnSave = new JButton("Save");
+        JButton btnSave = new RoundedButton("Save", 10);
+        btnSave.setBackground(Color.decode("#4CAF50"));
+        btnSave.setForeground(Color.WHITE);
 
         btnSave.addActionListener(e -> {
             if (!user.getPassword()
@@ -43,12 +48,13 @@ public class ChangePasswordFrame extends JFrame {
             dispose();
         });
 
-        add(new JLabel("Old Password"));
-        add(oldPass);
-        add(new JLabel("New Password"));
-        add(newPass);
-        add(btnSave);
+        panel.add(new JLabel("Old Password"));
+        panel.add(oldPass);
+        panel.add(new JLabel("New Password"));
+        panel.add(newPass);
+        panel.add(btnSave);
 
+        add(panel, BorderLayout.CENTER);
         setVisible(true);
     }
 }

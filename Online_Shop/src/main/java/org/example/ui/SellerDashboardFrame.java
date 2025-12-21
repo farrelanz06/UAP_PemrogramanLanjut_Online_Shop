@@ -3,6 +3,7 @@ package org.example.ui;
 import org.example.model.Product;
 import org.example.model.User;
 import org.example.persistence.ProductJson;
+import org.example.persistence.UserJson;
 
 import javax.swing.*;
 import java.awt.*;
@@ -28,10 +29,18 @@ public class SellerDashboardFrame extends JFrame {
         JLabel lblTitle = new JLabel("Store: " + seller.getStoreName());
         lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
 
-        JButton btnAddProduct = new JButton("Add Product");
-        JButton btnChangeStore = new JButton("Change Store Name");
-        JButton btnSalesHistory = new JButton("Sales History");
-        JButton btnBuyHistory = new JButton("My Purchases");
+        JButton btnAddProduct = new RoundedButton("Add Product",10);
+        btnAddProduct.setBackground(Color.decode("#4CAF50"));
+        btnAddProduct.setForeground(Color.WHITE);
+        JButton btnChangeStore = new RoundedButton("Change Store Name",10);
+        btnChangeStore.setBackground(Color.decode("#607D8B"));
+        btnChangeStore.setForeground(Color.WHITE);
+        JButton btnSalesHistory = new RoundedButton("Sales History",10);
+        btnSalesHistory.setBackground(Color.decode("#910733"));
+        btnSalesHistory.setForeground(Color.WHITE);
+        JButton btnBuyHistory = new RoundedButton("My Purchases", 10);
+        btnBuyHistory.setBackground(Color.decode("#009688"));
+        btnBuyHistory.setForeground(Color.WHITE);
 
         JPanel rightTop = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightTop.add(btnBuyHistory);
@@ -104,14 +113,32 @@ public class SellerDashboardFrame extends JFrame {
         JPanel row = new JPanel(new BorderLayout());
         row.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
+        JLabel lblImage = new JLabel();
+        try {
+            ImageIcon icon = new ImageIcon(getClass().getResource(p.getImage()));
+            Image img = icon.getImage()
+                    .getScaledInstance(50, 50, Image.SCALE_SMOOTH);
+            lblImage.setIcon(new ImageIcon(img));
+        } catch (Exception e) {
+            lblImage.setText("No Image");
+        }
+
         JLabel lblInfo = new JLabel(
-                p.getName()
-                        + " | Stock: " + p.getStock()
-                        + " | " + format(p.getPrice())
+                "<html><b>" + p.getName() + "</b><br>" +
+                        "Stock: " + p.getStock() + "<br>" +
+                        format(p.getPrice()) + "</html>"
         );
 
-        JButton btnEdit = new JButton("Edit");
-        JButton btnDelete = new JButton("Delete");
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        left.add(lblImage);
+        left.add(lblInfo);
+
+        JButton btnEdit = new RoundedButton("Edit", 10);
+        btnEdit.setBackground(Color.decode("#2196F3"));
+        btnEdit.setForeground(Color.WHITE);
+        JButton btnDelete = new RoundedButton("Delete", 10);
+        btnDelete.setBackground(Color.decode("#F44336"));
+        btnDelete.setForeground(Color.WHITE);
 
         btnEdit.addActionListener(e ->
                 new ProductFormFrame(this, seller, p)
@@ -124,7 +151,6 @@ public class SellerDashboardFrame extends JFrame {
                     "Confirm",
                     JOptionPane.YES_NO_OPTION
             );
-
             if (confirm == JOptionPane.YES_OPTION) {
                 ProductJson.delete(p.getName(), seller.getStoreName());
                 loadProducts();
@@ -135,7 +161,7 @@ public class SellerDashboardFrame extends JFrame {
         right.add(btnEdit);
         right.add(btnDelete);
 
-        row.add(lblInfo, BorderLayout.WEST);
+        row.add(left, BorderLayout.WEST);
         row.add(right, BorderLayout.EAST);
         return row;
     }
@@ -153,8 +179,14 @@ public class SellerDashboardFrame extends JFrame {
 
             String oldName = seller.getStoreName();
 
+            // update object
             seller.setStoreName(newName);
+
+            // update products
             ProductJson.updateStoreName(oldName, newName);
+
+            // update user JSON
+            UserJson.update(seller);
 
             JOptionPane.showMessageDialog(this, "Store name updated");
 
@@ -162,6 +194,7 @@ public class SellerDashboardFrame extends JFrame {
             new SellerDashboardFrame(seller);
         }
     }
+
 
     // ================= PRICE FORMAT =================
     private String format(int value) {

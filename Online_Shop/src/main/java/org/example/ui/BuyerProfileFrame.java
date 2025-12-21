@@ -16,7 +16,12 @@ public class BuyerProfileFrame extends JFrame {
         setTitle("My Profile");
         setSize(420, 350);
         setLocationRelativeTo(null);
-        setLayout(new GridLayout(0, 1, 10, 10));
+        setLayout(new BorderLayout());
+
+// panel utama dengan padding
+        JPanel mainPanel = new JPanel(new GridLayout(0, 1, 10, 10));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
+// ↑ atas, kiri, bawah, kanan
 
         JLabel lblName = new JLabel(
                 "Hello, " + user.getNama(),
@@ -24,26 +29,35 @@ public class BuyerProfileFrame extends JFrame {
         );
         lblName.setFont(new Font("Segoe UI", Font.BOLD, 16));
 
-        JButton btnChangePassword = new JButton("Change Password");
-        JButton btnAddress = new JButton("Manage Addresses");
-        JButton btnOrders = new JButton("Order History");
+        JButton btnChangePassword = new RoundedButton("Change Password", 20);
+        btnChangePassword.setBackground(Color.decode("#607D8B"));
+        btnChangePassword.setForeground(Color.WHITE);
+
+        JButton btnAddress = new RoundedButton("Manage Addresses", 20);
+        btnAddress.setBackground(Color.decode("#607D8B"));
+        btnAddress.setForeground(Color.WHITE);
+
+        JButton btnOrders = new RoundedButton("Order History", 20);
+        btnOrders.setBackground(Color.decode("#607D8B"));
+        btnOrders.setForeground(Color.WHITE);
 
         btnChangePassword.addActionListener(e ->
                 new ChangePasswordFrame(user)
         );
-
         btnAddress.addActionListener(e ->
                 new AddressManagerFrame(user)
         );
-
         btnOrders.addActionListener(e ->
                 new BuyerOrderHistoryFrame(user)
         );
 
-        add(lblName);
-        add(btnChangePassword);
-        add(btnAddress);
-        add(btnOrders);
+        mainPanel.add(lblName);
+        mainPanel.add(btnChangePassword);
+        mainPanel.add(btnAddress);
+        mainPanel.add(btnOrders);
+
+        add(mainPanel, BorderLayout.CENTER);
+
 
         setVisible(true);
     }

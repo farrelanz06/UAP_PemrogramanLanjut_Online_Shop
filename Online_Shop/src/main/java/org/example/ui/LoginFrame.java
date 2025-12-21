@@ -34,7 +34,7 @@ public class LoginFrame extends JFrame {
         logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel appTitle = new JLabel("UMM E-Commerce");
-        appTitle.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        appTitle.setFont(new Font("Segoe UI", Font.BOLD, 35));
         appTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JPanel topPanel = new JPanel();
@@ -87,6 +87,7 @@ public class LoginFrame extends JFrame {
 
         // ===== BUTTONS =====
         JButton btnLogin = new RoundedButton("LOGIN", 18);
+        btnLogin.setFont(new Font("Segoe UI", Font.BOLD, 18));
         btnLogin.setBackground(Color.decode("#8c0101"));
         btnLogin.setForeground(Color.WHITE);
         btnLogin.setAlignmentX(Component.CENTER_ALIGNMENT);
