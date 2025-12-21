@@ -53,5 +53,27 @@
     "address": "Jl Gajah Mada Gang Palapa 2 No 7",
     "date": "2025-12-21 19:58:16",
     "deliveryFee": 30000
+  },
+  {
+    "id": "e7ac31c6-8524-4ff8-a6c4-425105f78b9e",
+    "buyerNim": "202410370110178",
+    "productName": "Asus Vivobook",
+    "store": "Relsnx Store",
+    "price": 9500000,
+    "quantity": 1,
+    "address": "Jl Gajah Mada Gang Palapa 2 No 7",
+    "date": "2025-12-21 21:02:29",
+    "deliveryFee": 30000
+  },
+  {
+    "id": "8bbcac56-0a31-4bd1-b586-ab421b7758d3",
+    "buyerNim": "202410370110178",
+    "productName": "Tangzu Xuan NV",
+    "store": "Relsnx Store",
+    "price": 1400000,
+    "quantity": 1,
+    "address": "Jl Gajah Mada Gang Palapa 2 No 7",
+    "date": "2025-12-21 21:11:56",
+    "deliveryFee": 30000
   }
 ]

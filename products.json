@@ -3,7 +3,7 @@
     "name": "Asus Vivobook",
     "description": "",
     "price": 9500000,
-    "stock": 9,
+    "stock": 8,
     "store": "Relsnx Store",
     "image": "/images/Asus Vivobook.png"
   },
@@ -35,7 +35,7 @@
     "name": "Tangzu Xuan NV",
     "description": "",
     "price": 1400000,
-    "stock": 2,
+    "stock": 1,
     "store": "Relsnx Store",
     "image": "/images/Tangzu Xuan Nv.png"
   },
