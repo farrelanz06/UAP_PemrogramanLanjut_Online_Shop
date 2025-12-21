@@ -26,6 +26,7 @@ public class Product {
     public String getStore() { return store; }
     public String getImage() { return image; }
 
+
     public void setName(String name) { this.name = name; }
     public void setDescription(String description) { this.description = description; }
     public void setPrice(int price) { this.price = price; }

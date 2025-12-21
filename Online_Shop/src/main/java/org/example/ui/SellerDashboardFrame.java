@@ -110,61 +110,87 @@ public class SellerDashboardFrame extends JFrame {
 
     // ================= PRODUCT ROW =================
     private JPanel createRow(Product p) {
-        JPanel row = new JPanel(new BorderLayout());
-        row.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JLabel lblImage = new JLabel();
+        JPanel row = new JPanel(new BorderLayout(15, 0));
+        row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY),
+                BorderFactory.createEmptyBorder(10, 15, 10, 15)
+        ));
+        row.setBackground(Color.WHITE);
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 140)); // 🔥 FIX HEIGHT
+
+        // ===== LEFT (IMAGE) =====
+        JLabel imgLabel = new JLabel();
+        imgLabel.setPreferredSize(new Dimension(100, 100));
+
         try {
-            ImageIcon icon = new ImageIcon(getClass().getResource(p.getImage()));
-            Image img = icon.getImage()
-                    .getScaledInstance(50, 50, Image.SCALE_SMOOTH);
-            lblImage.setIcon(new ImageIcon(img));
+            Image img = new ImageIcon(
+                    getClass().getResource(p.getImage())
+            ).getImage().getScaledInstance(90, 90, Image.SCALE_SMOOTH);
+            imgLabel.setIcon(new ImageIcon(img));
         } catch (Exception e) {
-            lblImage.setText("No Image");
+            imgLabel.setText("No Image");
         }
 
-        JLabel lblInfo = new JLabel(
-                "<html><b>" + p.getName() + "</b><br>" +
-                        "Stock: " + p.getStock() + "<br>" +
-                        format(p.getPrice()) + "</html>"
+        // ===== CENTER (INFO) =====
+        JPanel info = new JPanel();
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setBackground(Color.WHITE);
+
+        JLabel lblName = new JLabel(p.getName());
+        lblName.setFont(new Font("Segoe UI", Font.BOLD, 15));
+
+        JLabel lblMeta = new JLabel(
+                "Stock: " + p.getStock() + " | " + format(p.getPrice())
         );
+        lblMeta.setForeground(Color.GRAY);
 
-        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        left.add(lblImage);
-        left.add(lblInfo);
+        JTextArea txtDesc = new JTextArea(
+                p.getDescription() == null || p.getDescription().isBlank()
+                        ? "(No description)"
+                        : p.getDescription()
+        );
+        txtDesc.setLineWrap(true);
+        txtDesc.setWrapStyleWord(true);
+        txtDesc.setEditable(false);
+        txtDesc.setOpaque(false);
+        txtDesc.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        txtDesc.setForeground(Color.DARK_GRAY);
+        txtDesc.setRows(2);                         // 🔥 LIMIT ROWS
+        txtDesc.setMaximumSize(new Dimension(600, 40)); // 🔥 LIMIT HEIGHT
 
-        JButton btnEdit = new RoundedButton("Edit", 10);
-        btnEdit.setBackground(Color.decode("#2196F3"));
-        btnEdit.setForeground(Color.WHITE);
-        JButton btnDelete = new RoundedButton("Delete", 10);
-        btnDelete.setBackground(Color.decode("#F44336"));
-        btnDelete.setForeground(Color.WHITE);
+        info.add(lblName);
+        info.add(Box.createVerticalStrut(3));
+        info.add(lblMeta);
+        info.add(Box.createVerticalStrut(5));
+        info.add(txtDesc);
+
+        // ===== RIGHT (ACTIONS) =====
+        JButton btnEdit = new JButton("Edit");
+        JButton btnDelete = new JButton("Delete");
 
         btnEdit.addActionListener(e ->
                 new ProductFormFrame(this, seller, p)
         );
 
         btnDelete.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(
-                    this,
-                    "Delete this product?",
-                    "Confirm",
-                    JOptionPane.YES_NO_OPTION
-            );
-            if (confirm == JOptionPane.YES_OPTION) {
-                ProductJson.delete(p.getName(), seller.getStoreName());
-                loadProducts();
-            }
+            ProductJson.delete(p.getName(), seller.getStoreName());
+            loadProducts();
         });
 
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
-        right.add(btnEdit);
-        right.add(btnDelete);
+        JPanel actions = new JPanel(new GridLayout(2, 1, 0, 5));
+        actions.setBackground(Color.WHITE);
+        actions.add(btnEdit);
+        actions.add(btnDelete);
 
-        row.add(left, BorderLayout.WEST);
-        row.add(right, BorderLayout.EAST);
+        // ===== ASSEMBLE =====
+        row.add(imgLabel, BorderLayout.WEST);
+        row.add(info, BorderLayout.CENTER);
+        row.add(actions, BorderLayout.EAST);
+
         return row;
     }
+
 
     // ================= CHANGE STORE NAME =================
     private void changeStoreName() {

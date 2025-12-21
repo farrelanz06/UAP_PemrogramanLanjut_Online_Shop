@@ -13,7 +13,13 @@
     "nama": "Siti Asiyah",
     "role": "BUYER",
     "storeName": "",
-    "phone": ""
+    "phone": "",
+    "addresses": [
+      {
+        "label": "Home",
+        "fullAddress": "Jl Gajah Mada Gang Palapa 2 No 7"
+      }
+    ]
   },
   {
     "nim": "202410370110165",

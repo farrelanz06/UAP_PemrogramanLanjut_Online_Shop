@@ -9,8 +9,11 @@ public class User {
     private String password;
     private String nama;
     private String role;       // BUYER or SELLER
-    private String storeName;  // only for seller
+    private String storeName;  // seller only
     private String phone;      // optional
+
+    // ⚠️ Gson may set this to null → must be handled
+    private List<Address> addresses;
 
     public User(String nim, String password, String nama,
                 String role, String storeName, String phone) {
@@ -20,9 +23,10 @@ public class User {
         this.role = role;
         this.storeName = storeName;
         this.phone = phone;
+        this.addresses = new ArrayList<>();
     }
 
-    // ===== GETTERS =====
+    // ================= GETTERS =================
     public String getNim() {
         return nim;
     }
@@ -47,31 +51,37 @@ public class User {
         return phone;
     }
 
-    // ===== SETTERS =====
-    public void setStoreName(String storeName) {
-        this.storeName = storeName;
+    /**
+     * IMPORTANT:
+     * Gson does NOT call field initializers.
+     * This guarantees addresses is NEVER null.
+     */
+    public List<Address> getAddresses() {
+        if (addresses == null) {
+            addresses = new ArrayList<>();
+        }
+        return addresses;
+    }
+
+    // ================= SETTERS =================
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public void setNama(String nama) {
         this.nama = nama;
     }
 
-    private List<Address> addresses = new ArrayList<>();
-
-    public List<Address> getAddresses() {
-        return addresses;
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
     }
 
+    // ================= ADDRESS OPS =================
     public void addAddress(Address address) {
-        addresses.add(address);
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
+        getAddresses().add(address);
     }
 
     public void removeAddress(Address address) {
-        addresses.remove(address);
+        getAddresses().remove(address);
     }
-
 }

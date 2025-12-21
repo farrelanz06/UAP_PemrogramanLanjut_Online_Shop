@@ -2,39 +2,65 @@ package org.example.model;
 
 public class CartItem {
 
-    private String buyerNim;
+    private String userNim;
     private String productName;
-    private int price;
     private String store;
-    private String image;
+    private int price;
     private int quantity;
+    private String image;
 
-    public CartItem(String buyerNim, String productName, int price,
-                    String store, String image, int quantity) {
-        this.buyerNim = buyerNim;
+    // ✅ CLEAN & LOGICAL CONSTRUCTOR ORDER
+    public CartItem(String userNim,
+                    String productName,
+                    String store,
+                    int price,
+                    int quantity,
+                    String image) {
+
+        this.userNim = userNim;
         this.productName = productName;
-        this.price = price;
         this.store = store;
-        this.image = image;
+        this.price = price;
         this.quantity = quantity;
+        this.image = image;
     }
 
+    // ================= GETTERS =================
+    public String getUserNim() {
+        return userNim;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public String getStore() {
+        return store;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    // ================= SETTERS =================
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 
-    public String getUserNim() { return buyerNim; }
-    public String getProductName() { return productName; }
-    public int getPrice() { return price; }
-    public String getStore() { return store; }
-    public String getImage() { return image; }
-    public int getQuantity() { return quantity; }
+    // ================= HELPERS =================
+    public void increaseQty() {
+        this.quantity++;
+    }
 
     public int getSubtotal() {
         return price * quantity;
-    }
-
-    public void increaseQty() {
-        this.quantity++;
     }
 }

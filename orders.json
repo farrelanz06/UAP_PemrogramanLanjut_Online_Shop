@@ -42,5 +42,16 @@
     "address": "JL. Raya Tegalgondo",
     "date": "2025-12-21 19:31:31",
     "deliveryFee": 30000
+  },
+  {
+    "id": "0111f32e-b862-4295-baa8-4da6297f1792",
+    "buyerNim": "202410370110178",
+    "productName": "Kefine Klean",
+    "store": "StartRow",
+    "price": 600000,
+    "quantity": 1,
+    "address": "Jl Gajah Mada Gang Palapa 2 No 7",
+    "date": "2025-12-21 19:58:16",
+    "deliveryFee": 30000
   }
 ]

@@ -29,19 +29,21 @@ public class CartFrame extends JFrame {
         setLayout(new BorderLayout());
         setLocationRelativeTo(null);
 
+        // ===== CART LIST =====
         listPanel = new JPanel();
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 
         JScrollPane scroll = new JScrollPane(listPanel);
         add(scroll, BorderLayout.CENTER);
 
+        // ===== BOTTOM BAR =====
         lblTotal = new JLabel();
         lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 16));
 
-        JButton btnCheckout = new RoundedButton("Checkout", 10);
+        JButton btnCheckout = new RoundedButton("Checkout", 12);
         btnCheckout.setBackground(Color.decode("#2ECC71"));
         btnCheckout.setForeground(Color.WHITE);
-        btnCheckout.addActionListener(e -> new PaymentCheckoutFrame(user));
+        btnCheckout.addActionListener(e -> checkout());
 
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
@@ -50,35 +52,42 @@ public class CartFrame extends JFrame {
 
         add(bottom, BorderLayout.SOUTH);
 
-        loadCart();
+        // 🔁 INITIAL LOAD
+        refreshCart();
+
         setVisible(true);
     }
 
-    // ================= LOAD CART =================
-    private void loadCart() {
+    // =========================================================
+    // 🔁 AUTO REFRESH METHOD (SINGLE SOURCE OF TRUTH)
+    // =========================================================
+    private void refreshCart() {
         listPanel.removeAll();
-        List<CartItem> items = CartJson.getUserCart(user.getNim());
 
+        List<CartItem> items = CartJson.getUserCart(user.getNim());
         int total = 0;
 
         if (items.isEmpty()) {
             listPanel.add(new JLabel("Your cart is empty"));
-        }
-
-        for (CartItem c : items) {
-            total += c.getSubtotal();
-            listPanel.add(createItemRow(c));
+        } else {
+            for (CartItem c : items) {
+                listPanel.add(createItemRow(c));
+                total += c.getSubtotal();
+            }
         }
 
         lblTotal.setText("Total: " + format(total));
+
         listPanel.revalidate();
         listPanel.repaint();
     }
 
-    // ================= ITEM ROW =================
+    // =========================================================
+    // 🧾 CART ITEM ROW
+    // =========================================================
     private JPanel createItemRow(CartItem c) {
         JPanel row = new JPanel(new BorderLayout());
-        row.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        row.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         // ===== IMAGE =====
         JLabel lblImage = new JLabel();
@@ -108,15 +117,18 @@ public class CartFrame extends JFrame {
 
         // ===== CONTROLS =====
         JButton btnMinus = new RoundedButton("-", 10);
-        btnMinus.setBackground(Color.decode("#BDBDBD"));
-        btnMinus.setForeground(Color.BLACK);
         JButton btnPlus = new RoundedButton("+", 10);
+        JButton btnRemove = new RoundedButton("Remove", 10);
+
+        btnMinus.setBackground(Color.decode("#BDBDBD"));
         btnPlus.setBackground(Color.decode("#BDBDBD"));
-        btnPlus.setForeground(Color.BLACK);
-        JLabel lblQty = new JLabel(String.valueOf(c.getQuantity()));
-        JButton btnRemove = new RoundedButton("Remove",10);
         btnRemove.setBackground(Color.decode("#E53935"));
+
+        btnMinus.setForeground(Color.BLACK);
+        btnPlus.setForeground(Color.BLACK);
         btnRemove.setForeground(Color.WHITE);
+
+        JLabel lblQty = new JLabel(String.valueOf(c.getQuantity()));
 
         btnMinus.addActionListener(e -> {
             if (c.getQuantity() > 1) {
@@ -125,7 +137,7 @@ public class CartFrame extends JFrame {
                         c.getProductName(),
                         c.getQuantity() - 1
                 );
-                loadCart();
+                refreshCart();
             }
         });
 
@@ -135,15 +147,15 @@ public class CartFrame extends JFrame {
                     c.getProductName(),
                     c.getQuantity() + 1
             );
-            loadCart();
+            refreshCart();
         });
 
         btnRemove.addActionListener(e -> {
             CartJson.removeItem(user.getNim(), c.getProductName());
-            loadCart();
+            refreshCart();
         });
 
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         right.add(btnMinus);
         right.add(lblQty);
         right.add(btnPlus);
@@ -155,13 +167,19 @@ public class CartFrame extends JFrame {
         return row;
     }
 
-    // ================= CHECKOUT =================
+    // =========================================================
+    // 💳 CHECKOUT LOGIC
+    // =========================================================
     private void checkout() {
         List<CartItem> items = CartJson.getUserCart(user.getNim());
 
+        if (items.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Cart is empty");
+            return;
+        }
+
         if (user.getAddresses().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Please add an address first");
+            JOptionPane.showMessageDialog(this, "Please add an address first");
             return;
         }
 
@@ -178,11 +196,11 @@ public class CartFrame extends JFrame {
         if (selected == null) return;
 
         String addressText = selected.getFullAddress();
-
+        int deliveryFee = DeliveryFeeUtil.calculate(addressText);
 
         for (CartItem c : items) {
 
-            // seller safety
+            // 🚫 seller cannot buy own product
             if ("SELLER".equals(user.getRole())
                     && c.getStore().equals(user.getStoreName())) {
 
@@ -195,20 +213,6 @@ public class CartFrame extends JFrame {
                 return;
             }
 
-            int deliveryFee =
-                    DeliveryFeeUtil.calculate(addressText);
-
-            String address = JOptionPane.showInputDialog(
-                    this,
-                    "Enter delivery address:"
-            );
-
-            if (address == null || address.isBlank()) {
-                JOptionPane.showMessageDialog(this, "Address is required");
-                return;
-            }
-
-            // create order
             OrderJson.add(new Order(
                     user.getNim(),
                     c.getProductName(),
@@ -219,9 +223,6 @@ public class CartFrame extends JFrame {
                     deliveryFee
             ));
 
-
-
-            // reduce stock
             ProductJson.reduceStock(
                     c.getProductName(),
                     c.getStore(),
@@ -229,13 +230,15 @@ public class CartFrame extends JFrame {
             );
         }
 
-// clear cart
         CartJson.clearUserCart(user.getNim());
+
         JOptionPane.showMessageDialog(this, "Checkout successful!");
         dispose();
-
     }
 
+    // =========================================================
+    // 💰 FORMAT
+    // =========================================================
     private String format(int value) {
         return NumberFormat
                 .getCurrencyInstance(new Locale("id", "ID"))

@@ -11,45 +11,54 @@ public class AddressManagerFrame extends JFrame {
 
     private final User user;
     private DefaultListModel<Address> model;
+    private JList<Address> list;
 
     public AddressManagerFrame(User user) {
         this.user = user;
 
         setTitle("My Addresses");
-        setSize(500, 400);
+        setSize(520, 420);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
 
+        // ================= LIST =================
         model = new DefaultListModel<>();
         user.getAddresses().forEach(model::addElement);
 
-        JList<Address> list = new JList<>(model);
+        list = new JList<>(model);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JScrollPane scroll = new JScrollPane(list);
 
-        JButton btnAdd = new RoundedButton("Add", 20);
+        add(scroll, BorderLayout.CENTER);
+
+        // ================= BUTTONS =================
+        JButton btnAdd = new RoundedButton("Add", 18);
+        JButton btnEdit = new RoundedButton("Edit", 18);
+        JButton btnDelete = new RoundedButton("Delete", 18);
+
         btnAdd.setBackground(Color.decode("#4CAF50"));
-        btnAdd.setForeground(Color.WHITE);
-        JButton btnEdit = new RoundedButton("Edit", 20);
         btnEdit.setBackground(Color.decode("#2196F3"));
-        btnEdit.setForeground(Color.WHITE);
-        JButton btnDelete = new RoundedButton("Delete", 20);
         btnDelete.setBackground(Color.decode("#fc0400"));
+
+        btnAdd.setForeground(Color.WHITE);
+        btnEdit.setForeground(Color.WHITE);
         btnDelete.setForeground(Color.WHITE);
 
         btnAdd.addActionListener(e -> addAddress());
-        btnEdit.addActionListener(e -> editAddress(list.getSelectedValue()));
-        btnDelete.addActionListener(e -> deleteAddress(list.getSelectedValue()));
+        btnEdit.addActionListener(e -> editAddress());
+        btnDelete.addActionListener(e -> deleteAddress());
 
-        JPanel buttons = new JPanel();
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
         buttons.add(btnAdd);
         buttons.add(btnEdit);
         buttons.add(btnDelete);
 
-        add(scroll, BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
 
         setVisible(true);
     }
 
+    // ================= ADD =================
     private void addAddress() {
         Address a = promptAddress(null);
         if (a != null) {
@@ -59,46 +68,70 @@ public class AddressManagerFrame extends JFrame {
         }
     }
 
-    private void editAddress(Address old) {
-        if (old == null) return;
+    // ================= EDIT =================
+    private void editAddress() {
+        Address selected = list.getSelectedValue();
+        if (selected == null) return;
 
-        Address updated = promptAddress(old);
+        Address updated = promptAddress(selected);
         if (updated != null) {
-            user.removeAddress(old);
+            user.removeAddress(selected);
             user.addAddress(updated);
             UserJson.update(user);
-            model.removeElement(old);
+
+            model.removeElement(selected);
             model.addElement(updated);
         }
     }
 
-    private void deleteAddress(Address a) {
-        if (a == null) return;
+    // ================= DELETE =================
+    private void deleteAddress() {
+        Address selected = list.getSelectedValue();
+        if (selected == null) return;
 
-        user.removeAddress(a);
-        UserJson.update(user);
-        model.removeElement(a);
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete selected address?",
+                "Confirm",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            user.removeAddress(selected);
+            UserJson.update(user);
+            model.removeElement(selected);
+        }
     }
 
+    // ================= FORM =================
     private Address promptAddress(Address a) {
-        JTextField label = new JTextField(a == null ? "" : a.getLabel());
-        JTextArea full = new JTextArea(a == null ? "" : a.getFullAddress());
+
+        JTextField txtLabel =
+                new JTextField(a == null ? "" : a.getLabel());
+
+        JTextArea txtFull =
+                new JTextArea(a == null ? "" : a.getFullAddress(), 3, 20);
+
+        JScrollPane areaScroll = new JScrollPane(txtFull);
 
         int result = JOptionPane.showConfirmDialog(
                 this,
                 new Object[]{
-                        "Label:", label,
-                        "Address:", new JScrollPane(full)
+                        "Label:", txtLabel,
+                        "Full Address:", areaScroll
                 },
-                "Address",
+                a == null ? "Add Address" : "Edit Address",
                 JOptionPane.OK_CANCEL_OPTION
         );
 
         if (result == JOptionPane.OK_OPTION
-                && !label.getText().isBlank()
-                && !full.getText().isBlank()) {
+                && !txtLabel.getText().isBlank()
+                && !txtFull.getText().isBlank()) {
 
-            return new Address(label.getText(), full.getText());
+            return new Address(
+                    txtLabel.getText(),
+                    txtFull.getText()
+            );
         }
         return null;
     }

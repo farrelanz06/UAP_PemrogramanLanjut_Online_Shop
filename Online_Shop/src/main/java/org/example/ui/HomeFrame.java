@@ -1,13 +1,13 @@
 package org.example.ui;
 
-import org.example.model.CartItem;
 import org.example.model.Product;
 import org.example.model.User;
-import org.example.persistence.CartJson;
 import org.example.persistence.ProductJson;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.text.NumberFormat;
 import java.util.List;
@@ -42,7 +42,7 @@ public class HomeFrame extends JFrame {
         navbar.add(txtSearch, BorderLayout.EAST);
         add(navbar, BorderLayout.NORTH);
 
-        // ===================== PRODUCT AREA =====================
+        // ===================== PRODUCT GRID =====================
         productPanel = new JPanel(new GridLayout(0, 3, 25, 25));
         productPanel.setBackground(Color.decode("#f7f7f7"));
         productPanel.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
@@ -52,39 +52,36 @@ public class HomeFrame extends JFrame {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane, BorderLayout.CENTER);
 
-        // ===================== BOTTOM BAR =====================
-        JPanel bottomBar = new JPanel(new BorderLayout());
-        bottomBar.setBackground(Color.decode("#f7f7f7"));
-        bottomBar.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
+        // ===================== FOOTER =====================
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.setBackground(Color.decode("#f7f7f7"));
+        footer.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
 
         JLabel lblUser = new JLabel(
                 "Hello, " + currentUser.getNama() + " (" + currentUser.getRole() + ")"
         );
-        lblUser.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 
         JButton btnProfile = new RoundedButton("Profile", 10);
-        btnProfile.setBackground(Color.decode("#555555"));
-        btnProfile.setForeground(Color.WHITE);
-        JButton btnLogout = new RoundedButton("Logout", 10);
-        btnLogout.setBackground(Color.decode("#ff0a0a"));
-        btnLogout.setForeground(Color.WHITE);
         JButton btnCart = new RoundedButton("Cart", 10);
+        JButton btnLogout = new RoundedButton("Logout", 10);
+
+        btnProfile.setBackground(Color.decode("#555555"));
         btnCart.setBackground(Color.decode("#F4C430"));
+        btnLogout.setBackground(Color.decode("#ff0a0a"));
+
+        btnProfile.setForeground(Color.WHITE);
         btnCart.setForeground(Color.WHITE);
+        btnLogout.setForeground(Color.WHITE);
 
-        btnProfile.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCart.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        right.setBackground(Color.decode("#f7f7f7"));
+        right.add(btnCart);
+        right.add(btnProfile);
+        right.add(btnLogout);
 
-        JPanel rightBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        rightBottom.setBackground(Color.decode("#f7f7f7"));
-        rightBottom.add(btnCart);
-        rightBottom.add(btnProfile);
-        rightBottom.add(btnLogout);
-
-        bottomBar.add(lblUser, BorderLayout.WEST);
-        bottomBar.add(rightBottom, BorderLayout.EAST);
-        add(bottomBar, BorderLayout.SOUTH);
+        footer.add(lblUser, BorderLayout.WEST);
+        footer.add(right, BorderLayout.EAST);
+        add(footer, BorderLayout.SOUTH);
 
         // ===================== LOAD PRODUCTS =====================
         loadProducts(ProductJson.load());
@@ -92,9 +89,7 @@ public class HomeFrame extends JFrame {
         // ===================== SEARCH =====================
         txtSearch.getDocument().addDocumentListener((SimpleDocumentListener) e -> {
             String keyword = txtSearch.getText().toLowerCase();
-            List<Product> allProducts = ProductJson.load();
-
-            List<Product> filtered = allProducts.stream()
+            List<Product> filtered = ProductJson.load().stream()
                     .filter(p ->
                             p.getName().toLowerCase().contains(keyword)
                                     || p.getStore().toLowerCase().contains(keyword)
@@ -104,7 +99,7 @@ public class HomeFrame extends JFrame {
             loadProducts(filtered);
         });
 
-        // ===================== PROFILE =====================
+        // ===================== ACTIONS =====================
         btnProfile.addActionListener(e -> {
             if ("SELLER".equals(currentUser.getRole())) {
                 new SellerDashboardFrame(currentUser);
@@ -113,10 +108,8 @@ public class HomeFrame extends JFrame {
             }
         });
 
-        // ===================== CART =====================
         btnCart.addActionListener(e -> new CartFrame(currentUser));
 
-        // ===================== LOGOUT =====================
         btnLogout.addActionListener(e -> {
             dispose();
             new LoginFrame();
@@ -145,20 +138,21 @@ public class HomeFrame extends JFrame {
         productPanel.repaint();
     }
 
-    // ===================== PRODUCT CARD =====================
+    // ===================== PRODUCT CARD (CLICKABLE) =====================
     private JPanel createProductCard(Product p) {
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         JLabel lblImage = new JLabel();
+        lblImage.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         try {
             URL url = getClass().getResource(p.getImage());
             if (url != null) {
-                ImageIcon icon = new ImageIcon(url);
-                Image img = icon.getImage()
+                Image img = new ImageIcon(url).getImage()
                         .getScaledInstance(150, 120, Image.SCALE_SMOOTH);
                 lblImage.setIcon(new ImageIcon(img));
             } else {
@@ -168,54 +162,18 @@ public class HomeFrame extends JFrame {
             lblImage.setText("No Image");
         }
 
-
         JLabel lblName = new JLabel(p.getName());
         lblName.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblName.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel lblStore = new JLabel("Store: " + p.getStore());
         lblStore.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblStore.setForeground(Color.GRAY);
+        lblStore.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel lblPrice = new JLabel(formatRupiah(p.getPrice()));
         lblPrice.setFont(new Font("Segoe UI", Font.BOLD, 14));
-
-        JButton btnBuy = new RoundedButton("ADD TO CART", 14);
-        btnBuy.setBackground(Color.decode("#8c0101"));
-        btnBuy.setForeground(Color.WHITE);
-        btnBuy.setMaximumSize(new Dimension(160, 32));
-
-        lblImage.setAlignmentX(Component.CENTER_ALIGNMENT);
-        lblName.setAlignmentX(Component.CENTER_ALIGNMENT);
-        lblStore.setAlignmentX(Component.CENTER_ALIGNMENT);
         lblPrice.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnBuy.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        btnBuy.addActionListener(e -> {
-
-            // SELLER cannot add their own product
-            if ("SELLER".equals(currentUser.getRole())
-                    && p.getStore().equals(currentUser.getStoreName())) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "You cannot add your own product to the cart",
-                        "Not Allowed",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-
-            CartJson.addToCart(new CartItem(
-                    currentUser.getNim(),
-                    p.getName(),
-                    p.getPrice(),
-                    p.getStore(),
-                    p.getImage(),
-                    1
-            ));
-
-            JOptionPane.showMessageDialog(this, "Added to cart");
-        });
 
         card.add(lblImage);
         card.add(Box.createVerticalStrut(10));
@@ -223,16 +181,23 @@ public class HomeFrame extends JFrame {
         card.add(lblStore);
         card.add(Box.createVerticalStrut(6));
         card.add(lblPrice);
-        card.add(Box.createVerticalStrut(10));
-        card.add(btnBuy);
         card.add(Box.createVerticalGlue());
+
+        // 👉 CLICK CARD → PRODUCT DETAIL PAGE
+        card.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                new ProductDetailFrame(currentUser, p);
+            }
+        });
 
         return card;
     }
 
     // ===================== PRICE FORMAT =====================
     private String formatRupiah(int amount) {
-        NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
-        return nf.format(amount);
+        return NumberFormat
+                .getCurrencyInstance(new Locale("id", "ID"))
+                .format(amount);
     }
 }
