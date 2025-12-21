@@ -1,0 +1,216 @@
+package org.example.ui;
+
+import org.example.model.Address;
+import org.example.model.CartItem;
+import org.example.model.Order;
+import org.example.model.User;
+import org.example.persistence.CartJson;
+import org.example.persistence.OrderJson;
+import org.example.persistence.ProductJson;
+import org.example.util.DeliveryFeeUtil;
+
+import javax.swing.*;
+import java.awt.*;
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
+
+public class CartFrame extends JFrame {
+
+    private final User user;
+    private JPanel listPanel;
+    private JLabel lblTotal;
+
+    public CartFrame(User user) {
+        this.user = user;
+
+        setTitle("My Cart");
+        setSize(800, 520);
+        setLayout(new BorderLayout());
+        setLocationRelativeTo(null);
+
+        listPanel = new JPanel();
+        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scroll = new JScrollPane(listPanel);
+        add(scroll, BorderLayout.CENTER);
+
+        lblTotal = new JLabel();
+        lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 16));
+
+        JButton btnCheckout = new JButton("Checkout");
+        btnCheckout.addActionListener(e -> checkout());
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        bottom.add(lblTotal, BorderLayout.WEST);
+        bottom.add(btnCheckout, BorderLayout.EAST);
+
+        add(bottom, BorderLayout.SOUTH);
+
+        loadCart();
+        setVisible(true);
+    }
+
+    // ================= LOAD CART =================
+    private void loadCart() {
+        listPanel.removeAll();
+        List<CartItem> items = CartJson.getUserCart(user.getNim());
+
+        int total = 0;
+
+        if (items.isEmpty()) {
+            listPanel.add(new JLabel("Your cart is empty"));
+        }
+
+        for (CartItem c : items) {
+            total += c.getSubtotal();
+            listPanel.add(createItemRow(c));
+        }
+
+        lblTotal.setText("Total: " + format(total));
+        listPanel.revalidate();
+        listPanel.repaint();
+    }
+
+    // ================= ITEM ROW =================
+    private JPanel createItemRow(CartItem c) {
+        JPanel row = new JPanel(new BorderLayout());
+        row.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        JLabel lblInfo = new JLabel(
+                c.getProductName() +
+                        " (" + c.getStore() + ") - " +
+                        format(c.getPrice())
+        );
+
+        // Quantity controls
+        JButton btnMinus = new JButton("-");
+        JButton btnPlus = new JButton("+");
+        JLabel lblQty = new JLabel(String.valueOf(c.getQuantity()));
+        JButton btnRemove = new JButton("Remove");
+
+        btnMinus.addActionListener(e -> {
+            if (c.getQuantity() > 1) {
+                CartJson.updateQuantity(
+                        user.getNim(),
+                        c.getProductName(),
+                        c.getQuantity() - 1
+                );
+                loadCart();
+            }
+        });
+
+        btnPlus.addActionListener(e -> {
+            CartJson.updateQuantity(
+                    user.getNim(),
+                    c.getProductName(),
+                    c.getQuantity() + 1
+            );
+            loadCart();
+        });
+
+        btnRemove.addActionListener(e -> {
+            CartJson.removeItem(user.getNim(), c.getProductName());
+            loadCart();
+        });
+
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        right.add(btnMinus);
+        right.add(lblQty);
+        right.add(btnPlus);
+        right.add(btnRemove);
+
+        row.add(lblInfo, BorderLayout.WEST);
+        row.add(right, BorderLayout.EAST);
+
+        return row;
+    }
+
+    // ================= CHECKOUT =================
+    private void checkout() {
+        List<CartItem> items = CartJson.getUserCart(user.getNim());
+
+        if (user.getAddresses().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please add an address first");
+            return;
+        }
+
+        Address selected = (Address) JOptionPane.showInputDialog(
+                this,
+                "Select delivery address:",
+                "Address",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                user.getAddresses().toArray(),
+                user.getAddresses().get(0)
+        );
+
+        if (selected == null) return;
+
+        String addressText = selected.getFullAddress();
+
+
+        for (CartItem c : items) {
+
+            // seller safety
+            if ("SELLER".equals(user.getRole())
+                    && c.getStore().equals(user.getStoreName())) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Checkout blocked: your own product detected",
+                        "Checkout Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            int deliveryFee =
+                    DeliveryFeeUtil.calculate(addressText);
+
+            String address = JOptionPane.showInputDialog(
+                    this,
+                    "Enter delivery address:"
+            );
+
+            if (address == null || address.isBlank()) {
+                JOptionPane.showMessageDialog(this, "Address is required");
+                return;
+            }
+
+            // create order
+            OrderJson.add(new Order(
+                    user.getNim(),
+                    c.getProductName(),
+                    c.getStore(),
+                    c.getPrice(),
+                    c.getQuantity(),
+                    addressText,
+                    deliveryFee
+            ));
+
+
+
+            // reduce stock
+            ProductJson.reduceStock(
+                    c.getProductName(),
+                    c.getStore(),
+                    c.getQuantity()
+            );
+        }
+
+// clear cart
+        CartJson.clearUserCart(user.getNim());
+        JOptionPane.showMessageDialog(this, "Checkout successful!");
+        dispose();
+
+    }
+
+    private String format(int value) {
+        return NumberFormat
+                .getCurrencyInstance(new Locale("id", "ID"))
+                .format(value);
+    }
+}

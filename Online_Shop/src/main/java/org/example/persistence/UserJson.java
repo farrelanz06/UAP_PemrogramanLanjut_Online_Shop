@@ -31,6 +31,17 @@ public class UserJson {
         }
     }
 
+    public static void update(User updatedUser) {
+        List<User> users = load();
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getNim().equals(updatedUser.getNim())) {
+                users.set(i, updatedUser);
+                break;
+            }
+        }
+        save(users);
+    }
+
     public static void add(User user) {
         List<User> data = load();
         data.add(user);

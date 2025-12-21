@@ -1,19 +1,21 @@
 package org.example.ui;
 
+import org.example.model.CartItem;
+import org.example.model.Product;
 import org.example.model.User;
+import org.example.persistence.CartJson;
+import org.example.persistence.ProductJson;
 
 import javax.swing.*;
 import java.awt.*;
 import java.text.NumberFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class HomeFrame extends JFrame {
 
+    private final User currentUser;
     private JPanel productPanel;
-    private List<Product> allProducts = new ArrayList<>();
-    private User currentUser;
 
     public HomeFrame(User user) {
         this.currentUser = user;
@@ -24,40 +26,22 @@ public class HomeFrame extends JFrame {
         setLayout(new BorderLayout());
         getContentPane().setBackground(Color.WHITE);
 
-        // ===== NAVBAR =====
+        // ===================== NAVBAR =====================
         JPanel navbar = new JPanel(new BorderLayout());
         navbar.setBackground(Color.WHITE);
         navbar.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
 
-        // Logo + title (LEFT)
         JLabel title = new JLabel("UMM E-Commerce");
         title.setFont(new Font("Segoe UI", Font.BOLD, 22));
 
-        navbar.add(title, BorderLayout.WEST);
-
-        // Search bar (RIGHT)
         JTextField txtSearch = new JTextField(20);
         txtSearch.setPreferredSize(new Dimension(220, 30));
-        txtSearch.putClientProperty("JTextField.placeholderText", "Search products or stores");
 
+        navbar.add(title, BorderLayout.WEST);
         navbar.add(txtSearch, BorderLayout.EAST);
-
         add(navbar, BorderLayout.NORTH);
 
-        // ===== PROFILE BAR =====
-        JPanel profileBar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        profileBar.setBackground(Color.decode("#f7f7f7"));
-        profileBar.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-
-        JButton btnProfile = new JButton("Profile");
-        btnProfile.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        profileBar.add(new JLabel("Hello, " + currentUser.getNama()));
-        profileBar.add(btnProfile);
-
-        add(profileBar, BorderLayout.SOUTH);
-
-        // ===== PRODUCT GRID =====
+        // ===================== PRODUCT AREA =====================
         productPanel = new JPanel(new GridLayout(0, 3, 25, 25));
         productPanel.setBackground(Color.decode("#f7f7f7"));
         productPanel.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
@@ -65,71 +49,147 @@ public class HomeFrame extends JFrame {
         JScrollPane scrollPane = new JScrollPane(productPanel);
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-
         add(scrollPane, BorderLayout.CENTER);
 
-        // ===== DATA =====
-        seedProducts();
-        refreshProducts(allProducts);
+        // ===================== BOTTOM BAR =====================
+        JPanel bottomBar = new JPanel(new BorderLayout());
+        bottomBar.setBackground(Color.decode("#f7f7f7"));
+        bottomBar.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
 
-        // ===== SEARCH LOGIC =====
+        JLabel lblUser = new JLabel(
+                "Hello, " + currentUser.getNama() + " (" + currentUser.getRole() + ")"
+        );
+        lblUser.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        JButton btnProfile = new JButton("Profile");
+        JButton btnLogout = new JButton("Logout");
+        JButton btnCart = new JButton("Cart");
+
+        btnProfile.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnCart.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        JPanel rightBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightBottom.setBackground(Color.decode("#f7f7f7"));
+        rightBottom.add(btnCart);
+        rightBottom.add(btnProfile);
+        rightBottom.add(btnLogout);
+
+        bottomBar.add(lblUser, BorderLayout.WEST);
+        bottomBar.add(rightBottom, BorderLayout.EAST);
+        add(bottomBar, BorderLayout.SOUTH);
+
+        // ===================== LOAD PRODUCTS =====================
+        loadProducts(ProductJson.load());
+
+        // ===================== SEARCH =====================
         txtSearch.getDocument().addDocumentListener((SimpleDocumentListener) e -> {
             String keyword = txtSearch.getText().toLowerCase();
-            List<Product> filtered = new ArrayList<>();
+            List<Product> allProducts = ProductJson.load();
 
-            for (Product p : allProducts) {
-                if (p.name.toLowerCase().contains(keyword)
-                        || p.store.toLowerCase().contains(keyword)) {
-                    filtered.add(p);
-                }
-            }
-            refreshProducts(filtered);
+            List<Product> filtered = allProducts.stream()
+                    .filter(p ->
+                            p.getName().toLowerCase().contains(keyword)
+                                    || p.getStore().toLowerCase().contains(keyword)
+                    )
+                    .toList();
+
+            loadProducts(filtered);
         });
 
-        // ===== PROFILE LOGIC =====
+        // ===================== PROFILE =====================
         btnProfile.addActionListener(e -> {
-            if (currentUser.getRole().equals("SELLER")) {
+            if ("SELLER".equals(currentUser.getRole())) {
                 new SellerDashboardFrame(currentUser);
             } else {
                 new BuyerProfileFrame(currentUser);
             }
         });
 
+        // ===================== CART =====================
+        btnCart.addActionListener(e -> new CartFrame(currentUser));
+
+        // ===================== LOGOUT =====================
+        btnLogout.addActionListener(e -> {
+            dispose();
+            new LoginFrame();
+        });
+
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
-    // =====================================================
-    // PRODUCT CARD (LEFT ALIGNED, CLEAN)
-    // =====================================================
+    // ===================== RENDER PRODUCTS =====================
+    private void loadProducts(List<Product> products) {
+        productPanel.removeAll();
+
+        if (products.isEmpty()) {
+            JLabel empty = new JLabel("No products available");
+            empty.setFont(new Font("Segoe UI", Font.ITALIC, 16));
+            empty.setForeground(Color.GRAY);
+            productPanel.add(empty);
+        } else {
+            for (Product p : products) {
+                productPanel.add(createProductCard(p));
+            }
+        }
+
+        productPanel.revalidate();
+        productPanel.repaint();
+    }
+
+    // ===================== PRODUCT CARD =====================
     private JPanel createProductCard(Product p) {
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
         card.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
-        ImageIcon icon = new ImageIcon(getClass().getResource(p.image));
+        ImageIcon icon = new ImageIcon(getClass().getResource(p.getImage()));
         Image img = icon.getImage().getScaledInstance(150, 120, Image.SCALE_SMOOTH);
         JLabel lblImage = new JLabel(new ImageIcon(img));
 
-        JLabel lblName = new JLabel(p.name);
+        JLabel lblName = new JLabel(p.getName());
         lblName.setFont(new Font("Segoe UI", Font.BOLD, 15));
 
-        JLabel lblStore = new JLabel("Store: " + p.store);
+        JLabel lblStore = new JLabel("Store: " + p.getStore());
         lblStore.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblStore.setForeground(Color.GRAY);
 
-        JLabel lblPrice = new JLabel(formatRupiah(p.price));
+        JLabel lblPrice = new JLabel(formatRupiah(p.getPrice()));
         lblPrice.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
-        JButton btnBuy = new RoundedButton("BUY", 14);
+        JButton btnBuy = new RoundedButton("ADD TO CART", 14);
         btnBuy.setBackground(Color.decode("#8c0101"));
         btnBuy.setForeground(Color.WHITE);
-        btnBuy.setMaximumSize(new Dimension(140, 32));
+        btnBuy.setMaximumSize(new Dimension(160, 32));
 
-        btnBuy.addActionListener(e ->
-                new CheckoutFrame(currentUser, p.name, p.price, p.image)
-        );
+        btnBuy.addActionListener(e -> {
+
+            // SELLER cannot add their own product
+            if ("SELLER".equals(currentUser.getRole())
+                    && p.getStore().equals(currentUser.getStoreName())) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "You cannot add your own product to the cart",
+                        "Not Allowed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            CartJson.addToCart(new CartItem(
+                    currentUser.getNim(),
+                    p.getName(),
+                    p.getPrice(),
+                    p.getStore(),
+                    p.getImage(),
+                    1
+            ));
+
+            JOptionPane.showMessageDialog(this, "Added to cart");
+        });
 
         card.add(lblImage);
         card.add(Box.createVerticalStrut(10));
@@ -143,46 +203,9 @@ public class HomeFrame extends JFrame {
         return card;
     }
 
-    // =====================================================
-    // HELPERS
-    // =====================================================
-    private void refreshProducts(List<Product> products) {
-        productPanel.removeAll();
-        for (Product p : products) {
-            productPanel.add(createProductCard(p));
-        }
-        productPanel.revalidate();
-        productPanel.repaint();
-    }
-
-    private void seedProducts() {
-        allProducts.add(new Product("Asus Vivobook", 7500000, "Tech Store", "/images/Asus Vivobook.png"));
-        allProducts.add(new Product("Logitech Superlight Mouse", 2700000, "Gaming Hub", "/images/Logitech Mouse.png"));
-        allProducts.add(new Product("Keyboard Mechanical", 450000, "Gaming Hub", "/images/Keyboard Mechanical.png"));
-        allProducts.add(new Product("Tangzu Xuan Nv", 1700000, "Audio Store", "/images/Tangzu Xuan Nv.png"));
-        allProducts.add(new Product("Kefine Klean", 800000, "Audio Store", "/images/Kefine Klean.png"));
-        allProducts.add(new Product("RAM 16 GB", 1000000, "Tech Store", "/images/RAM 16 Gb.png"));
-    }
-
+    // ===================== PRICE FORMAT =====================
     private String formatRupiah(int amount) {
         NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
         return nf.format(amount);
-    }
-
-    // =====================================================
-    // INNER PRODUCT MODEL (SIMPLE & SAFE)
-    // =====================================================
-    private static class Product {
-        String name;
-        int price;
-        String store;
-        String image;
-
-        Product(String name, int price, String store, String image) {
-            this.name = name;
-            this.price = price;
-            this.store = store;
-            this.image = image;
-        }
     }
 }
