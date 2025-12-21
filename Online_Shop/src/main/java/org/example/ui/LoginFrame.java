@@ -5,6 +5,7 @@ import org.example.persistence.UserJson;
 
 import javax.swing.*;
 import java.awt.*;
+import java.net.URL;
 import java.util.List;
 
 public class LoginFrame extends JFrame {
@@ -17,9 +18,17 @@ public class LoginFrame extends JFrame {
         getContentPane().setBackground(Color.WHITE);
 
         // ===== TOP AREA =====
-        ImageIcon logoIcon = new ImageIcon(
-                getClass().getResource("/images/Logo-UMM-Text-Universitas-Color-1-2048x438.png")
+        URL logoUrl = getClass().getResource(
+                "/images/Logo-UMM-Text-Universitas-Color-1-2048x438.png"
         );
+
+        ImageIcon logoIcon;
+        if (logoUrl != null) {
+            logoIcon = new ImageIcon(logoUrl);
+        } else {
+            logoIcon = new ImageIcon(); // empty fallback
+        }
+
         Image logoImg = logoIcon.getImage().getScaledInstance(220, 45, Image.SCALE_SMOOTH);
         JLabel logoLabel = new JLabel(new ImageIcon(logoImg));
         logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
