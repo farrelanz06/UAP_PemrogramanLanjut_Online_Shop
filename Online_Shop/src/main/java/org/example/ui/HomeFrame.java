@@ -90,11 +90,11 @@ public class HomeFrame extends JFrame {
         txtSearch.getDocument().addDocumentListener((SimpleDocumentListener) e -> {
             String keyword = txtSearch.getText().toLowerCase();
             List<Product> filtered = ProductJson.load().stream()
-                    .filter(p ->
-                            p.getName().toLowerCase().contains(keyword)
-                                    || p.getStore().toLowerCase().contains(keyword)
-                    )
+                    .filter(p -> (p.getName().toLowerCase().contains(keyword)
+                            || p.getStore().toLowerCase().contains(keyword))
+                            && p.getStock() > 0) // tambahkan filter stok
                     .toList();
+
 
             loadProducts(filtered);
         });
@@ -123,13 +123,18 @@ public class HomeFrame extends JFrame {
     private void loadProducts(List<Product> products) {
         productPanel.removeAll();
 
-        if (products.isEmpty()) {
+        // filter stok > 0
+        List<Product> available = products.stream()
+                .filter(p -> p.getStock() > 0)
+                .toList();
+
+        if (available.isEmpty()) {
             JLabel empty = new JLabel("No products available");
             empty.setFont(new Font("Segoe UI", Font.ITALIC, 16));
             empty.setForeground(Color.GRAY);
             productPanel.add(empty);
         } else {
-            for (Product p : products) {
+            for (Product p : available) {
                 productPanel.add(createProductCard(p));
             }
         }
@@ -137,6 +142,7 @@ public class HomeFrame extends JFrame {
         productPanel.revalidate();
         productPanel.repaint();
     }
+
 
     // ===================== PRODUCT CARD (CLICKABLE) =====================
     private JPanel createProductCard(Product p) {

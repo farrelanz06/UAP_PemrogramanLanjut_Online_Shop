@@ -118,22 +118,22 @@ public class PaymentCheckoutFrame extends JFrame {
                     .anyMatch(c -> c.getStore().equals(user.getStoreName()));
             if (hasOwnProduct) {
                 JOptionPane.showMessageDialog(this,
-                        "Checkout blocked: your own product detected",
+                        "Checkout diblokir: produk Anda sendiri terdeteksi",
                         "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
 
         if (user.getAddresses().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please add an address first");
+            JOptionPane.showMessageDialog(this, "Harap tambahkan alamat terlebih dahulu!");
             return;
         }
 
         // Pilih alamat
         Address selected = (Address) JOptionPane.showInputDialog(
                 this,
-                "Select delivery address:",
-                "Address",
+                "Pilih alamat pengiriman:",
+                "Alamat Pengiriman",
                 JOptionPane.PLAIN_MESSAGE,
                 null,
                 user.getAddresses().toArray(),
@@ -145,11 +145,11 @@ public class PaymentCheckoutFrame extends JFrame {
         // Input nominal bayar
         JTextField txtBayar = new JTextField();
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
-        panel.add(new JLabel("Enter payment amount (Rp):"));
+        panel.add(new JLabel("Masukakan nominal pembayaran (Rp):"));
         panel.add(txtBayar);
 
         int result = JOptionPane.showConfirmDialog(
-                this, panel, "Payment", JOptionPane.OK_CANCEL_OPTION
+                this, panel, "Pembayaran", JOptionPane.OK_CANCEL_OPTION
         );
         if (result != JOptionPane.OK_OPTION) return;
 
@@ -163,7 +163,7 @@ public class PaymentCheckoutFrame extends JFrame {
 
         int total = items.stream().mapToInt(CartItem::getSubtotal).sum();
         if (bayar < total) {
-            JOptionPane.showMessageDialog(this, "Payment not enough");
+            JOptionPane.showMessageDialog(this, "Uang Tidak Cukup!");
             return;
         }
 
@@ -185,7 +185,7 @@ public class PaymentCheckoutFrame extends JFrame {
         CartJson.clearUserCart(user.getNim());
 
         JOptionPane.showMessageDialog(this,
-                "Payment successful!\nChange: Rp " + (bayar - total));
+                "Pembayaran Berhasil!\nKembalian: Rp " + (bayar - total));
         dispose();
     }
 

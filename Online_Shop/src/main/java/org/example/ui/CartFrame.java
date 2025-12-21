@@ -3,6 +3,7 @@ package org.example.ui;
 import org.example.model.CartItem;
 import org.example.model.User;
 import org.example.persistence.CartJson;
+import org.example.persistence.ProductJson;
 
 import javax.swing.*;
 import java.awt.*;
@@ -75,9 +76,7 @@ public class CartFrame extends JFrame {
         btnCheckout.setBackground(Color.decode("#2ECC71"));
         btnCheckout.setForeground(Color.WHITE);
 
-        btnCheckout.addActionListener(e ->
-                new PaymentCheckoutFrame(user)
-        );
+        btnCheckout.addActionListener(e -> new PaymentCheckoutFrame(user));
 
         bottom.add(lblTotal, BorderLayout.WEST);
         bottom.add(btnCheckout, BorderLayout.EAST);
@@ -85,7 +84,7 @@ public class CartFrame extends JFrame {
     }
 
     // =====================================================
-    // AUTO REFRESH CART
+    // REFRESH CART
     // =====================================================
     private void refreshCart() {
         listPanel.removeAll();
@@ -112,64 +111,73 @@ public class CartFrame extends JFrame {
     }
 
     // =====================================================
-    // CART ITEM ROW
+    // CREATE CART ROW
     // =====================================================
     private JPanel createCartRow(CartItem c) {
-
         JPanel row = new JPanel(new BorderLayout(10, 0));
         row.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY),
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)
         ));
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
+        row.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // ===== LEFT INFO =====
-        JLabel lblName = new JLabel(c.getProductName());
-        lblName.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        // ===== IMAGE =====
+        JLabel lblImage = new JLabel();
+        lblImage.setPreferredSize(new Dimension(60, 60));
+        try {
+            ImageIcon icon = new ImageIcon(getClass().getResource(c.getImage()));
+            Image img = icon.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+            lblImage.setIcon(new ImageIcon(img));
+        } catch (Exception e) {
+            lblImage.setText("No Image");
+        }
 
-        JLabel lblStore = new JLabel("Store: " + c.getStore());
-        lblStore.setForeground(Color.GRAY);
+        // ===== INFO =====
+        JLabel lblInfo = new JLabel("<html><b>" + c.getProductName() + "</b><br>" +
+                "Store: " + c.getStore() + "<br>" +
+                format(c.getPrice()) + "</html>");
 
-        JLabel lblPrice = new JLabel(format(c.getPrice()));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        left.add(lblImage);
+        left.add(lblInfo);
 
-        JPanel info = new JPanel();
-        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-        info.add(lblName);
-        info.add(lblStore);
-        info.add(lblPrice);
-
-        // ===== RIGHT CONTROLS =====
-        JButton btnMinus = new JButton("-");
-        JButton btnPlus = new JButton("+");
-        JButton btnRemove = new JButton("Remove");
-
+        // ===== CONTROLS =====
+        JButton btnMinus = new RoundedButton("-", 10);
+        btnMinus.setBackground(Color.decode("#BDBDBD"));
+        btnMinus.setForeground(Color.BLACK);
+        JButton btnPlus = new RoundedButton("+", 10);
+        btnPlus.setBackground(Color.decode("#BDBDBD"));
+        btnPlus.setForeground(Color.BLACK);
         JLabel lblQty = new JLabel(String.valueOf(c.getQuantity()));
+        JButton btnRemove = new RoundedButton("Remove", 10);
+        btnRemove.setBackground(Color.decode("#E53935"));
+        btnRemove.setForeground(Color.WHITE);
 
         btnMinus.addActionListener(e -> {
             if (c.getQuantity() > 1) {
-                CartJson.updateQuantity(
-                        user.getNim(),
-                        c.getProductName(),
-                        c.getQuantity() - 1
-                );
+                CartJson.updateQuantity(user.getNim(), c.getProductName(), c.getQuantity() - 1);
                 refreshCart();
             }
         });
 
         btnPlus.addActionListener(e -> {
-            CartJson.updateQuantity(
-                    user.getNim(),
-                    c.getProductName(),
-                    c.getQuantity() + 1
-            );
-            refreshCart();
+            int stock = ProductJson.getStock(c.getProductName(), c.getStore()); // ambil stok terbaru
+            if (c.getQuantity() < stock) {
+                CartJson.updateQuantity(user.getNim(), c.getProductName(), c.getQuantity() + 1);
+                refreshCart();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Tidak dapat menambahkan stok melebihi jumlah yang tersedia. (" + stock + ")",
+                        "Stock Limit",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
         });
 
+
         btnRemove.addActionListener(e -> {
-            CartJson.removeItem(
-                    user.getNim(),
-                    c.getProductName()
-            );
+            CartJson.removeItem(user.getNim(), c.getProductName());
             refreshCart();
         });
 
@@ -179,7 +187,7 @@ public class CartFrame extends JFrame {
         controls.add(btnPlus);
         controls.add(btnRemove);
 
-        row.add(info, BorderLayout.CENTER);
+        row.add(left, BorderLayout.CENTER);
         row.add(controls, BorderLayout.EAST);
 
         return row;
@@ -189,8 +197,6 @@ public class CartFrame extends JFrame {
     // FORMAT RUPIAH
     // =====================================================
     private String format(int value) {
-        return NumberFormat
-                .getCurrencyInstance(new Locale("id", "ID"))
-                .format(value);
+        return NumberFormat.getCurrencyInstance(new Locale("id", "ID")).format(value);
     }
 }

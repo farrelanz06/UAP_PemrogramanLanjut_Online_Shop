@@ -96,9 +96,11 @@ public class ProductDetailFrame extends JFrame {
         add(center, BorderLayout.CENTER);
 
         // ================= ACTIONS =================
-        JButton btnBack = new JButton("Back");
+        JButton btnBack = new RoundedButton("Back", 10);
+        btnBack.setBackground(Color.decode("#cc7700"));
+        btnBack.setForeground(Color.WHITE);
 
-        JButton btnAddCart = new RoundedButton("ADD TO CART", 18);
+        JButton btnAddCart = new RoundedButton("ADD TO CART", 10);
         btnAddCart.setBackground(Color.decode("#8c0101"));
         btnAddCart.setForeground(Color.WHITE);
 

@@ -106,4 +106,13 @@ public class ProductJson {
         }
         save(products);
     }
+
+    public static int getStock(String productName, String store) {
+        return load().stream()
+                .filter(p -> p.getName().equals(productName) && p.getStore().equals(store))
+                .map(Product::getStock)
+                .findFirst()
+                .orElse(0);
+    }
+
 }

@@ -1,9 +1,9 @@
 [
   {
     "name": "Asus Vivobook",
-    "description": "",
+    "description": "The ASUS Vivobook is a series of laptops designed for everyday use, multitasking, and general productivity, targeting students, young professionals, and home users. The series balances performance, style, and portability at a competitive price point, offering a wide range of configurations to suit various needs and budgets. ",
     "price": 9500000,
-    "stock": 8,
+    "stock": 9,
     "store": "Relsnx Store",
     "image": "/images/Asus Vivobook.png"
   },
@@ -11,7 +11,7 @@
     "name": "Kefine Klean",
     "description": "Classy, Ergonomic, Comfortable\n\nKEFINE Klean packs amazing performance in premium built ear shells. The pair is crafted using high-quality injection-molding process. The overall shape allows the pair to sit comfortably into your ears and provide you with a comfortable listening experience. The metallic build ensures stable and lasting, durable build.\n\n\n\nHigh-Fidelity Sound With DLC Diaphragm Dynamic Driver\n\nKEFINE Klean houses a 10mm DLC diaphragm dynamic driver unit. The whole diaphragm here is made of high-quality DLC(Diamond-Like Carbon) material. DLC is one of the hardest materials with high mechanical strength. It is ultra-light in weight and offers a robust durability as well. The driver has a dual-cavity structure design.\n\n\n\nTwo Sound Profiles With Interchangeable Tuning Nozzles\n\nKEFINE Klean promises two sound profiles easily switchable by replacing the tunning nozzle filter. The replaceable nozzles can also solve the problem of blocked sound tubes and extend the durability of the pair. The silver nozzle has more excitement in the treble region, while the Black nozzle offers a warmer sound profile.\n\n\n\nDetachable Two-Pin Connector Cable\n\nKEFINE Klean features universal 0.78mm two-pin connectors. The pair comes with a high-purity silver-plated copper stock cable. This cable has 3.5mm single-ended termination plug. With its high-purity wire core configuration, the cable provides smooth signal transmission with low internal resistance. This results in pure, clean sound signal transmission.\n\n\n\nPackage List:\n\n1. Klean earphone: 1 pc\n2. Hard carrying case: 1pc\n3. Interchangeable nozzles: 1 pair\n4. Black eartip in size L/M/S: 3 pairs\n5.User manual: 1pc\n6. Quality certificate: 1pc\n\n\n\nSpecification\n\nStyle: In-ear\nDriver type: Dynamic driver\nDriver size: 10 mm\nFrequency response: 20 Hz - 20K Hz\nSensitivity: 107 dB +/- 3 dB\nImpedance: 32 Ohm +/-15%\nCable length: 1.2 M +/-0.2 M\nPlug size: 3.5mm SE\nWeight: 10g for one side",
     "price": 600000,
-    "stock": 0,
+    "stock": 2,
     "store": "StartRow",
     "image": "/images/Kefine klean.png"
   },
@@ -19,7 +19,7 @@
     "name": "Keyboard Mechanical",
     "description": "",
     "price": 500000,
-    "stock": 48,
+    "stock": 49,
     "store": "Relsnx Store",
     "image": "/images/Keyboard Mechanical.png"
   },
@@ -35,7 +35,7 @@
     "name": "Tangzu Xuan NV",
     "description": "",
     "price": 1400000,
-    "stock": 1,
+    "stock": 2,
     "store": "Relsnx Store",
     "image": "/images/Tangzu Xuan Nv.png"
   },
@@ -67,7 +67,7 @@
     "name": "Iphone 17 Pro Max",
     "description": "",
     "price": 24000000,
-    "stock": 48,
+    "stock": 50,
     "store": "Relsnx Store",
     "image": "/images/Iphone 17.png"
   }

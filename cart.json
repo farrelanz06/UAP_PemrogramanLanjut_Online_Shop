@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "userNim": "202410370110165",
+    "productName": "Honda Astrea",
+    "store": "StartRow",
+    "price": 5500000,
+    "quantity": 1,
+    "image": "/images/Astrea.png"
+  }
+]

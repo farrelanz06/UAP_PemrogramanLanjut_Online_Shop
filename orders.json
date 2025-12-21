@@ -1,49 +1,5 @@
 [
   {
-    "id": "30cb7d25-e975-49af-8246-73e6c077ce51",
-    "buyerNim": "202410370110165",
-    "productName": "Keyboard Mechanical",
-    "store": "Relsnx Store",
-    "price": 500000,
-    "quantity": 1,
-    "address": "JL. Raya Tegalgondo",
-    "date": "2025-12-21 19:31:31",
-    "deliveryFee": 30000
-  },
-  {
-    "id": "4309b900-74e3-4fce-a06f-1722e77347e9",
-    "buyerNim": "202410370110165",
-    "productName": "Asus Vivobook",
-    "store": "Relsnx Store",
-    "price": 9500000,
-    "quantity": 1,
-    "address": "JL. Raya Tegalgondo",
-    "date": "2025-12-21 19:31:31",
-    "deliveryFee": 30000
-  },
-  {
-    "id": "d0c254bf-3010-46af-85e4-3a486ef273c9",
-    "buyerNim": "202410370110165",
-    "productName": "Tangzu Xuan NV",
-    "store": "Relsnx Store",
-    "price": 1400000,
-    "quantity": 1,
-    "address": "JL. Raya Tegalgondo",
-    "date": "2025-12-21 19:31:31",
-    "deliveryFee": 30000
-  },
-  {
-    "id": "68e954b1-a5da-4772-97dd-87f4482d8c34",
-    "buyerNim": "202410370110165",
-    "productName": "Iphone 17 Pro Max",
-    "store": "Relsnx Store",
-    "price": 24000000,
-    "quantity": 2,
-    "address": "JL. Raya Tegalgondo",
-    "date": "2025-12-21 19:31:31",
-    "deliveryFee": 30000
-  },
-  {
     "id": "0111f32e-b862-4295-baa8-4da6297f1792",
     "buyerNim": "202410370110178",
     "productName": "Kefine Klean",
@@ -74,6 +30,17 @@
     "quantity": 1,
     "address": "Jl Gajah Mada Gang Palapa 2 No 7",
     "date": "2025-12-21 21:11:56",
+    "deliveryFee": 30000
+  },
+  {
+    "id": "bb07fc56-692d-4bb7-bf72-d75b1358aba4",
+    "buyerNim": "202410370110165",
+    "productName": "Honda Astrea",
+    "store": "StartRow",
+    "price": 5500000,
+    "quantity": 1,
+    "address": "JL. Raya Tegalgondo",
+    "date": "2025-12-21 21:36:40",
     "deliveryFee": 30000
   }
 ]

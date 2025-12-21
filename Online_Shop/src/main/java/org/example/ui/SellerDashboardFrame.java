@@ -166,8 +166,12 @@ public class SellerDashboardFrame extends JFrame {
         info.add(txtDesc);
 
         // ===== RIGHT (ACTIONS) =====
-        JButton btnEdit = new JButton("Edit");
-        JButton btnDelete = new JButton("Delete");
+        JButton btnEdit = new RoundedButton("Edit",10);
+        btnEdit.setBackground(Color.decode("#09bfdb"));
+        btnEdit.setForeground(Color.WHITE);
+        JButton btnDelete = new RoundedButton("Delete", 10);
+        btnDelete.setBackground(Color.decode("#db0c09"));
+        btnDelete.setForeground(Color.WHITE);
 
         btnEdit.addActionListener(e ->
                 new ProductFormFrame(this, seller, p)
