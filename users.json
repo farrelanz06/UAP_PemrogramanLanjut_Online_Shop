@@ -46,7 +46,12 @@
     "role": "SELLER",
     "storeName": "Relsnx Store",
     "phone": "082151036897",
-    "addresses": []
+    "addresses": [
+      {
+        "label": "Home",
+        "fullAddress": "Kediri"
+      }
+    ]
   },
   {
     "nim": "1",

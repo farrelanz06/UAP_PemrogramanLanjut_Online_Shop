@@ -6,5 +6,13 @@
     "price": 500000,
     "quantity": 1,
     "image": "/images/Keyboard Mechanical.png"
+  },
+  {
+    "userNim": "202410370110175",
+    "productName": "Honda Astrea",
+    "store": "StartRow",
+    "price": 5500000,
+    "quantity": 1,
+    "image": "/images/Astrea.png"
   }
 ]

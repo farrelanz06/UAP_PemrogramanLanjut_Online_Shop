@@ -42,5 +42,16 @@
     "address": "Jl. Raya tegalgondo malang",
     "date": "2025-12-21 23:14:39",
     "deliveryFee": 10000
+  },
+  {
+    "id": "549e7f78-825e-4782-8a81-03e0930b94cb",
+    "buyerNim": "202410370110175",
+    "productName": "Kefine Klean",
+    "store": "StartRow",
+    "price": 600000,
+    "quantity": 1,
+    "address": "kediri",
+    "date": "2025-12-22 09:25:22",
+    "deliveryFee": 15000
   }
 ]

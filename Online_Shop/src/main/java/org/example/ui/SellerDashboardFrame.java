@@ -41,12 +41,16 @@ public class SellerDashboardFrame extends JFrame {
         JButton btnBuyHistory = new RoundedButton("My Purchases", 10);
         btnBuyHistory.setBackground(Color.decode("#009688"));
         btnBuyHistory.setForeground(Color.WHITE);
+        JButton btnManageAddress = new RoundedButton("Manage Addresses", 10);
+        btnManageAddress.setBackground(Color.decode("#FF9800"));
+        btnManageAddress.setForeground(Color.WHITE);
 
         JPanel rightTop = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightTop.add(btnBuyHistory);
         rightTop.add(btnSalesHistory);
         rightTop.add(btnAddProduct);
         rightTop.add(btnChangeStore);
+        rightTop.add(btnManageAddress);
 
         btnBuyHistory.addActionListener(e ->
                 new BuyerOrderHistoryFrame(seller)
@@ -81,6 +85,8 @@ public class SellerDashboardFrame extends JFrame {
         btnSalesHistory.addActionListener(e ->
                 new SellerOrderHistoryFrame(seller)
         );
+
+        btnManageAddress.addActionListener(e -> new SellerAddressFrame(seller));
 
         setVisible(true);
     }

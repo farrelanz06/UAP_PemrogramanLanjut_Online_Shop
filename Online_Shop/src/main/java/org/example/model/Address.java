@@ -18,6 +18,14 @@ public class Address {
         return fullAddress;
     }
 
+    public void setLabel(String label) {
+        this.label = label;
+    }
+
+    public void setFullAddress(String fullAddress) {
+        this.fullAddress = fullAddress;
+    }
+
     @Override
     public String toString() {
         return label + " - " + fullAddress;

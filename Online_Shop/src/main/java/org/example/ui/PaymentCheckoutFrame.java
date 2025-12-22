@@ -7,6 +7,7 @@ import org.example.model.Address;
 import org.example.persistence.CartJson;
 import org.example.persistence.OrderJson;
 import org.example.persistence.ProductJson;
+import org.example.persistence.UserJson;
 import org.example.util.DeliveryFeeUtil;
 
 import javax.swing.*;
@@ -125,9 +126,39 @@ public class PaymentCheckoutFrame extends JFrame {
         }
 
         if (user.getAddresses().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Harap tambahkan alamat terlebih dahulu!");
-            return;
+            // Tambahkan input alamat baru jika kosong
+            JTextField txtLabel = new JTextField();
+            JTextField txtAddress = new JTextField();
+            JPanel addressPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+            addressPanel.add(new JLabel("Label Address (Home, Office, etc):"));
+            addressPanel.add(txtLabel);
+            addressPanel.add(new JLabel("Full Address:"));
+            addressPanel.add(txtAddress);
+
+            int res = JOptionPane.showConfirmDialog(
+                    this,
+                    addressPanel,
+                    "Add New Address",
+                    JOptionPane.OK_CANCEL_OPTION
+            );
+
+            if (res != JOptionPane.OK_OPTION) return;
+
+            String label = txtLabel.getText().trim();
+            String full = txtAddress.getText().trim();
+
+            if (label.isEmpty() || full.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Address label and full address cannot be empty",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // simpan alamat baru ke user dan update ke JSON agar permanen
+            user.getAddresses().add(new Address(label, full));
+            UserJson.update(user); // <-- tambah ini
         }
+
 
         // Pilih alamat
         Address selected = (Address) JOptionPane.showInputDialog(
